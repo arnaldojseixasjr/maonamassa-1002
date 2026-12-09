@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia Prático Mão na Massa: Squad de Agentes em Ação</title>
+<style>
+:root{
+  --bg:#0f1419; --bg-soft:#161c24; --card:#1b232e; --card-2:#222c3a;
+  --border:#2c3744; --text:#e6edf3; --muted:#9aa8b6;
+  --accent:#4f9cf9; --accent-2:#7c3aed; --green:#3fb950; --yellow:#d29922; --red:#f85149;
+  --trilha-a:#4f9cf9; --trilha-b:#d29922;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:170px}
+body{font-family:'Segoe UI',Roboto,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;background:linear-gradient(180deg,#0c1116 0%,#0f1419 100%);color:var(--text);line-height:1.6;min-height:100vh}
+header.sticky{position:sticky;top:0;z-index:100;background:rgba(15,20,25,0.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.header-inner{max-width:1100px;margin:0 auto;padding:14px 20px}
+.header-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.header-title h1{font-size:clamp(1.15rem,2.4vw,1.55rem);font-weight:700;letter-spacing:-0.02em}
+.header-title h1 .hand{color:var(--accent)}
+.header-title p{font-size:clamp(0.74rem,1.5vw,0.85rem);color:var(--muted);margin-top:2px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-reset{background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:8px;font-size:0.8rem;cursor:pointer;transition:all .2s;font-weight:600}
+.btn-reset:hover{border-color:var(--red);color:var(--red)}
+.progress-wrap{margin-top:12px}
+.progress-info{display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;color:var(--muted);margin-bottom:6px}
+.progress-info b{color:var(--text)}
+.progress-bar{width:100%;height:9px;background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s ease;border-radius:6px}
+.quick-nav{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.quick-nav a{font-size:0.78rem;color:var(--muted);text-decoration:none;padding:5px 11px;border:1px solid var(--border);border-radius:20px;transition:all .2s;font-weight:600}
+.quick-nav a:hover{color:var(--accent);border-color:var(--accent);background:rgba(79,156,249,0.08)}
+.quick-nav a.pausa{color:var(--yellow);border-color:rgba(210,153,34,0.4)}
+.quick-nav a.pausa:hover{background:rgba(210,153,34,0.1)}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+section{margin-bottom:28px}
+h2.section-title{font-size:clamp(1.3rem,3vw,1.7rem);font-weight:700;margin-bottom:6px;padding-bottom:10px;border-bottom:2px solid var(--border)}
+h2.section-title .num{display:inline-block;background:var(--accent);color:#fff;font-size:0.9rem;width:34px;height:34px;line-height:34px;text-align:center;border-radius:9px;margin-right:10px;vertical-align:middle;font-weight:700}
+h3{font-size:clamp(1.05rem,2vw,1.25rem);margin:18px 0 8px;color:var(--text);font-weight:600}
+h4{font-size:0.98rem;margin:14px 0 6px;color:var(--accent);font-weight:600}
+p{margin-bottom:10px}
+ul,ol{margin:8px 0 14px 0;padding-left:22px}
+li{margin-bottom:6px}
+a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:12px 0}
+.card.accent{border-left:3px solid var(--accent)}
+.card.warn{border-left:3px solid var(--yellow)}
+.card.tip{border-left:3px solid var(--green)}
+.card.danger{border-left:3px solid var(--red)}
+.card .lbl{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin-bottom:6px;display:block}
+.card.warn .lbl{color:var(--yellow)}
+.card.tip .lbl{color:var(--green)}
+.card.danger .lbl{color:var(--red)}
+.trilha-selector{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;margin:14px 0;flex-wrap:wrap}
+.trilha-tab{flex:1;min-width:180px;padding:12px 18px;background:transparent;border:1px solid transparent;color:var(--muted);cursor:pointer;font-size:0.9rem;font-weight:600;border-radius:8px;transition:all .2s;text-align:left}
+.trilha-tab:hover{background:var(--bg-soft)}
+.trilha-tab.active-a{background:linear-gradient(135deg,rgba(79,156,249,0.18),rgba(79,156,249,0.05));color:var(--trilha-a);border:1px solid rgba(79,156,249,0.4)}
+.trilha-tab.active-b{background:linear-gradient(135deg,rgba(210,153,34,0.18),rgba(210,153,34,0.05));color:var(--trilha-b);border:1px solid rgba(210,153,34,0.4)}
+.trilha-tab small{display:block;font-weight:400;font-size:0.74rem;color:var(--muted);margin-top:3px}
+.trilha-tab.active-a small,.trilha-tab.active-b small{color:inherit;opacity:0.85}
+.code-block{position:relative;margin:12px 0;background:#0d1117;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.code-block .code-label{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;background:#161c24;border-bottom:1px solid var(--border);font-size:0.74rem;color:var(--muted);font-family:'Consolas',monospace}
+.code-block .code-label .lang{font-weight:700;color:var(--accent)}
+.copy-btn{background:var(--card-2);border:1px solid var(--border);color:var(--muted);padding:3px 10px;border-radius:6px;font-size:0.72rem;cursor:pointer;transition:all .2s;font-weight:600}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.copy-btn.copied{background:var(--green);color:#fff;border-color:var(--green)}
+.code-block pre{padding:14px;overflow-x:auto;margin:0;font-family:'Consolas','SF Mono','Fira Code',monospace;font-size:0.82rem;line-height:1.55;color:#c9d1d9;white-space:pre}
+.code-block pre code{font-family:inherit;color:inherit;background:none;white-space:pre}
+.prompt-block{position:relative;margin:12px 0;background:linear-gradient(135deg,#1a1410,#0d1117);border:1px solid rgba(210,153,34,0.35);border-radius:10px;overflow:hidden}
+.prompt-block .prompt-label{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;background:rgba(210,153,34,0.12);border-bottom:1px solid rgba(210,153,34,0.3);font-size:0.74rem;color:var(--yellow);font-weight:700}
+.prompt-block .copy-btn{background:rgba(210,153,34,0.15);border:1px solid rgba(210,153,34,0.4);color:var(--yellow)}
+.prompt-block .copy-btn:hover{color:#fff;border-color:var(--yellow)}
+.prompt-block .copy-btn.copied{background:var(--green);color:#fff;border-color:var(--green)}
+.prompt-block pre{padding:14px;overflow-x:auto;margin:0;font-family:'Consolas','SF Mono',monospace;font-size:0.83rem;line-height:1.6;color:#f0e0c0;white-space:pre-wrap;word-wrap:break-word}
+code.inline{background:var(--card-2);padding:2px 6px;border-radius:5px;font-family:'Consolas',monospace;font-size:0.85em;color:var(--accent);border:1px solid var(--border)}
+.checklist{list-style:none;padding-left:0;margin:10px 0}
+.checklist li{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;transition:all .2s}
+.checklist li:hover{border-color:var(--accent)}
+.checklist li input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:20px;height:20px;min-width:20px;border:2px solid var(--border);border-radius:5px;cursor:pointer;position:relative;margin-top:1px;transition:all .2s;background:var(--card)}
+.checklist li input[type="checkbox"]:checked{background:var(--green);border-color:var(--green)}
+.checklist li input[type="checkbox"]:checked::after{content:'✓';position:absolute;color:#fff;font-size:13px;font-weight:700;left:3px;top:-1px}
+.checklist li label{flex:1;cursor:pointer;font-size:0.9rem;line-height:1.45;transition:all .2s}
+.checklist li input[type="checkbox"]:checked ~ label{text-decoration:line-through;color:var(--muted);opacity:0.65}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:0.86rem;min-width:560px}
+table th,table td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--border)}
+table th{background:var(--card-2);font-weight:700;color:var(--accent);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.04em}
+table tr:last-child td{border-bottom:none}
+table tr:hover td{background:rgba(79,156,249,0.04)}
+table tr.pausa-row td{background:rgba(210,153,34,0.08);color:var(--yellow);font-weight:600}
+table td code.inline{font-size:0.82rem}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:0.72rem;font-weight:700}
+.badge.e1{background:rgba(79,156,249,0.15);color:var(--accent)}
+.badge.e2{background:rgba(63,185,80,0.15);color:var(--green)}
+.badge.e3{background:rgba(124,58,237,0.15);color:var(--accent-2)}
+.badge.e4{background:rgba(210,153,34,0.15);color:var(--yellow)}
+.agents-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:14px 0}
+.agent-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;border-top:3px solid var(--accent)}
+.agent-card.orch{border-top-color:var(--accent-2)}
+.agent-card.back{border-top-color:var(--green)}
+.agent-card.front{border-top-color:var(--yellow)}
+.agent-card .role{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted)}
+.agent-card.orch .role{color:var(--accent-2)}
+.agent-card.back .role{color:var(--green)}
+.agent-card.front .role{color:var(--yellow)}
+.agent-card h4{font-size:1rem;margin:4px 0 8px;color:var(--text)}
+.agent-card p{font-size:0.84rem;color:var(--muted);margin:0}
+.pausa-banner{background:linear-gradient(135deg,rgba(210,153,34,0.12),rgba(124,58,237,0.08));border:1px solid rgba(210,153,34,0.35);border-radius:12px;padding:18px 20px;margin:16px 0;text-align:center}
+.pausa-banner .ico{font-size:1.8rem}
+.pausa-banner h3{color:var(--yellow);margin:6px 0}
+footer{max-width:1100px;margin:0 auto;padding:24px 20px;text-align:center;color:var(--muted);font-size:0.82rem;border-top:1px solid var(--border)}
+@media (max-width:640px){
+  html{scroll-padding-top:210px}
+  .header-top{flex-direction:column;align-items:flex-start}
+  .header-actions{width:100%;justify-content:flex-end}
+  .trilha-tab{min-width:100%}
+  table{font-size:0.8rem}
+}
+</style>
+</head>
+<body>
+<header class="sticky">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="header-title">
+        <h1><span class="hand">👋</span> Mão na Massa: Squad de Agentes em Ação</h1>
+        <p>Aula 04 — Execução Individual Guiada (20h00 às 21h45 | 105 min) • Trabalho da Disciplina</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-reset" id="btnReset">↻ Resetar Checklist</button>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span>Progresso: <b id="progText">0 de 0 tarefas concluídas</b></span>
+        <span id="progPct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <nav class="quick-nav" aria-label="Navegação rápida">
+      <a href="#desafio">🎯 Desafio</a>
+      <a href="#cronograma">⏰ Cronograma</a>
+      <a href="#etapa1">Etapa 1</a>
+      <a href="#etapa2">Etapa 2</a>
+      <a href="#pausa" class="pausa">☕ Pausa</a>
+      <a href="#etapa3">Etapa 3</a>
+      <a href="#etapa4">Etapa 4</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ===== DESAFIO ===== -->
+  <section id="desafio">
+    <h2 class="section-title"><span class="num">🎯</span>Proposta do Desafio Prático (20h00)</h2>
+    <div class="card accent">
+      <span class="lbl">Visão Geral</span>
+      <p><b>Execução:</b> individual no VS Code e no navegador. <b>Objetivo:</b> configurar um time de <b>3 agentes especializados</b> no VS Code, definir uma <code class="inline">SPEC.md</code> curta e construir uma funcionalidade completa de ponta a ponta (<b>Back-end Node/Express</b> + <b>Front-end prototipado no Google Stitch</b>) para o <b>Trabalho da Disciplina</b>.</p>
+      <p style="margin-bottom:0">Você deve escolher <b>uma</b> das duas trilhas abaixo — use o seletor para alternar os exemplos contextuais exibidos ao longo do guia:</p>
+    </div>
+
+    <div class="trilha-selector" role="tablist">
+      <button class="trilha-tab active-a" data-trilha="a" role="tab" aria-selected="true">
+        Trilha A — Direto no Trabalho da Disciplina
+        <small>Copiloto Corporativo: chamados, FAQ, políticas e solicitações internas</small>
+      </button>
+      <button class="trilha-tab" data-trilha="b" role="tab" aria-selected="false">
+        Trilha B — Projeto Guiado Decolagem
+        <small>App de controle de despesas: cadastro, listagem e totalizador</small>
+      </button>
+    </div>
+
+    <div class="card tip">
+      <span class="lbl">Squad de 3 Agentes</span>
+      <p style="margin-bottom:6px">Ao longo desta aula você vai definir, no VS Code, três agentes com responsabilidades claras:</p>
+      <div class="agents-grid">
+        <div class="agent-card orch">
+          <span class="role">Agente 1 — Orquestrador</span>
+          <h4>Maestro / Product Manager</h4>
+          <p>Entende a SPEC, divide o trabalho, escolhe o próximo passo e revisa o que cada agente produz. Mantém o <code class="inline">README.md</code> coerente.</p>
+        </div>
+        <div class="agent-card back">
+          <span class="role">Agente 2 — Back-end</span>
+          <h4>Node.js + Express</h4>
+          <p>Cria rotas REST, modelos de dados em memória e valida entradas. Garante que <code class="inline">curl</code> retorne JSON correto.</p>
+        </div>
+        <div class="agent-card front">
+          <span class="role">Agente 3 — Front-end</span>
+          <h4>Google Stitch + HTML/JS</h4>
+          <p>Prototipa a tela no Stitch, exporta e integra via <code class="inline">fetch</code> ao back-end. Cuida de UX e estados de loading/erro.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CRONOGRAMA ===== -->
+  <section id="cronograma">
+    <h2 class="section-title"><span class="num">⏰</span>Tabela Resumo do Cronograma (com Pausa Combinada)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Horário</th><th>Duração</th><th>Etapa</th><th>Foco</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="inline">20h00 – 20h25</code></td><td>25 min</td><td><span class="badge e1">Etapa 1</span></td><td>Estrutura, <code class="inline">SPEC.md</code> e Definição dos 3 Agentes</td></tr>
+          <tr><td><code class="inline">20h25 – 20h50</code></td><td>25 min</td><td><span class="badge e2">Etapa 2</span></td><td>Implementação e Teste do Back-end com o Agente Especializado</td></tr>
+          <tr class="pausa-row"><td><code class="inline">20h50 – 21h00</code></td><td>10 min</td><td>☕ Pausa Combinada</td><td>Descanso, hidratação e revisão rápida das anotações</td></tr>
+          <tr><td><code class="inline">21h00 – 21h35</code></td><td>35 min</td><td><span class="badge e3">Etapa 3</span></td><td>Prototipação no Google Stitch + Integração Front-end</td></tr>
+          <tr><td><code class="inline">21h35 – 21h45</code></td><td>10 min</td><td><span class="badge e4">Etapa 4</span></td><td>Revisão do Orquestrador e Documentação no <code class="inline">README.md</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card warn">
+      <span class="lbl">Atenção ao tempo</span>
+      <p style="margin-bottom:0">O cronograma é apertado. Use o relógio do computador e marque cada checklist imediatamente ao concluir. A <b>Pausa Combinada</b> é coletiva — respeite o combinado para todo o time voltar sincronizado na Etapa 3.</p>
+    </div>
+  </section>
+</main>
+
+<div id="main-rest" style="max-width:1100px;margin:0 auto;padding:0 20px 60px"></div>
+
+<footer>
+  <p>Guia Prático Mão na Massa • Aula 04 — Inteligência Artificial Generativa Aplicada ao Desenvolvimento</p>
+</footer>
+
+<script>
+/* ====== ESTADO E PERSISTÊNCIA ====== */
+const LS_CHECK='mao-na-massa-checks-v1';
+const LS_TRILHA='mao-na-massa-trilha-v1';
+let savedChecks={};
+try{savedChecks=JSON.parse(localStorage.getItem(LS_CHECK)||'{}');}catch(e){savedChecks={};}
+let currentTrilha=localStorage.getItem(LS_TRILHA)||'a';
+
+/* ====== CONTEÚDO DAS ETAPAS POR TRILHA ====== */
+const etapasHTML={
+  a:`<section id="etapa1">
+  <h2 class="section-title"><span class="num">1</span>Etapa 1 — Estrutura, SPEC.md e Definição dos 3 Agentes</h2>
+  <p><span class="badge e1">20h00 – 20h25</span> <b>25 min</b> — Monte a estrutura, escreva a SPEC e materialize os 3 agentes.</p>
+
+  <h3>Ações obrigatórias</h3>
+  <ol>
+    <li>Criar a estrutura do projeto com pastas <code class="inline">/backend</code>, <code class="inline">/frontend</code> e <code class="inline">.github/agents/</code>.</li>
+    <li>Inicializar o Node.js no <code class="inline">backend</code> e instalar Express e CORS.</li>
+    <li>Escrever uma <code class="inline">SPEC.md</code> curta descrevendo o módulo de chamados do Copiloto Corporativo.</li>
+    <li>Definir os 3 agentes especializados em <code class="inline">.github/agents/</code>.</li>
+  </ol>
+
+  <h4>1.1 Estrutura de pastas</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">bash</span><button class="copy-btn">Copiar</button></div><pre><code>mkdir backend frontend .github/agents
+cd backend
+npm.cmd init -y
+npm.cmd install express cors
+cd ..</code></pre></div>
+
+  <h4>1.2 SPEC.md — Trilha A (Copiloto Corporativo)</h4>
+  <p>Crie o arquivo <code class="inline">SPEC.md</code> na raiz do projeto:</p>
+  <div class="code-block"><div class="code-label"><span class="lang">markdown</span><button class="copy-btn">Copiar</button></div><pre><code># Copiloto Corporativo — Módulo de Chamados
+
+## Objetivo
+Permitir que colaboradores registrem chamados internos (suporte, dúvidas, solicitações) e consultem o status dos chamados abertos.
+
+## Escopo (MVP)
+- Criar chamado: titulo, descricao, categoria (TI, RH, Financeiro, Facilities), prioridade (baixa, media, alta).
+- Listar chamados ordenados por data decrescente.
+- Consultar chamado por id.
+- Total de chamados por categoria.
+
+## Fora do escopo
+- Autenticação, anexos, SLA automático, integração com e-mail.
+
+## Entregáveis
+- POST /chamados
+- GET /chamados
+- GET /chamados/:id
+- GET /chamados/stats/categoria
+- Front-end com formulário de cadastro e tabela de listagem.</code></pre></div>
+
+  <h4>1.3 Definição dos 3 agentes</h4>
+  <p>Em <code class="inline">.github/agents/</code> crie três arquivos de instrução. Cada arquivo representa o "persona prompt" do agente:</p>
+
+  <div class="prompt-block"><div class="prompt-label"><span>.github/agents/orquestrador.md</span><button class="copy-btn">Copiar</button></div><pre># Agente Orquestrador (Maestro)
+Você é o Orquestrador do Squad. Responsabilidades:
+- Ler a SPEC.md e dividir o trabalho em tarefas atômicas.
+- Atribuir cada tarefa ao agente correto (Back-end ou Front-end).
+- Validar se o entregue cumpre o critério de aceite da SPEC.
+- Manter o README.md sincronizado com o estado real do projeto.
+- Quando houver dúvida, proponha a opção mais simples que funcione.</pre></div>
+
+  <div class="prompt-block"><div class="prompt-label"><span>.github/agents/backend.md</span><button class="copy-btn">Copiar</button></div><pre># Agente Back-end (Node.js + Express)
+Você é o Engenheiro de Back-end. Responsabilidades:
+- Implementar rotas REST seguindo a SPEC.md.
+- Usar armazenamento em memória (array) — sem banco neste MVP.
+- Validar entrada com mensagens de erro claras (HTTP 400).
+- Responder JSON padronizado: { sucesso: bool, dados, erro }.
+- Adicionar CORS liberado para http://localhost:* e origem do Stitch.
+- Não inventar dependências: use apenas express e cors.</pre></div>
+
+  <div class="prompt-block"><div class="prompt-label"><span>.github/agents/frontend.md</span><button class="copy-btn">Copiar</button></div><pre># Agente Front-end (Google Stitch + HTML/JS)
+Você é o Engenheiro de Front-end. Responsabilidades:
+- Prototipar a tela no Google Stitch seguindo a identidade visual.
+- Exportar HTML/CSS/JS limpo, sem frameworks pesados.
+- Integrar ao back-end via fetch (http://localhost:3000).
+- Tratar estados: carregando, erro, vazio e sucesso.
+- Garantir layout responsivo (mobile-first).</pre></div>
+
+  <div class="card tip">
+    <span class="lbl">Dica Copilot Chat</span>
+    <p style="margin-bottom:0">No VS Code, abra o Copilot Chat e digite <code class="inline">@workspace</code> seguido do nome do agente. O Copilot usa os arquivos em <code class="inline">.github/agents/</code> como contexto.</p>
+  </div>
+
+  <h3>Checklist da Etapa 1</h3>
+  <ul class="checklist">
+    <li><input type="checkbox" data-key="e1-1"><label>Pastas <code class="inline">backend</code>, <code class="inline">frontend</code> e <code class="inline">.github/agents</code> criadas.</label></li>
+    <li><input type="checkbox" data-key="e1-2"><label><code class="inline">npm init -y</code> executado em <code class="inline">backend</code>.</label></li>
+    <li><input type="checkbox" data-key="e1-3"><label>Pacotes <code class="inline">express</code> e <code class="inline">cors</code> instalados.</label></li>
+    <li><input type="checkbox" data-key="e1-4"><label>Arquivo <code class="inline">SPEC.md</code> escrito com objetivo, escopo e endpoints.</label></li>
+    <li><input type="checkbox" data-key="e1-5"><label>Arquivo <code class="inline">.github/agents/orquestrador.md</code> criado.</label></li>
+    <li><input type="checkbox" data-key="e1-6"><label>Arquivo <code class="inline">.github/agents/backend.md</code> criado.</label></li>
+    <li><input type="checkbox" data-key="e1-7"><label>Arquivo <code class="inline">.github/agents/frontend.md</code> criado.</label></li>
+  </ul>
+</section>`,
+  b:`<section id="etapa1">
+  <h2 class="section-title"><span class="num">1</span>Etapa 1 — Estrutura, SPEC.md e Definição dos 3 Agentes</h2>
+  <p><span class="badge e1">20h00 – 20h25</span> <b>25 min</b> — Monte a estrutura, escreva a SPEC e materialize os 3 agentes.</p>
+
+  <h3>Ações obrigatórias</h3>
+  <ol>
+    <li>Criar a estrutura do projeto com pastas <code class="inline">/backend</code>, <code class="inline">/frontend</code> e <code class="inline">.github/agents/</code>.</li>
+    <li>Inicializar o Node.js no <code class="inline">backend</code> e instalar Express e CORS.</li>
+    <li>Escrever uma <code class="inline">SPEC.md</code> curta descrevendo o app de despesas <b>Decolagem</b>.</li>
+    <li>Definir os 3 agentes especializados em <code class="inline">.github/agents/</code>.</li>
+  </ol>
+
+  <h4>1.1 Estrutura de pastas</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">bash</span><button class="copy-btn">Copiar</button></div><pre><code>mkdir backend frontend .github/agents
+cd backend
+npm.cmd init -y
+npm.cmd install express cors
+cd ..</code></pre></div>
+
+  <h4>1.2 SPEC.md — Trilha B (Decolagem)</h4>
+  <p>Crie o arquivo <code class="inline">SPEC.md</code> na raiz do projeto:</p>
+  <div class="code-block"><div class="code-label"><span class="lang">markdown</span><button class="copy-btn">Copiar</button></div><pre><code># Decolagem — Controle de Despesas
+
+## Objetivo
+Permitir que uma pessoa cadastre suas despesas, visualize a lista e veja o total gasto.
+
+## Escopo (MVP)
+- Cadastrar despesa: descricao, valor (numero positivo), categoria (alimentacao, transporte, lazer, outros), data.
+- Listar despesas ordenadas por data decrescente.
+- Total geral de despesas.
+- Total por categoria.
+
+## Fora do escopo
+- Login, multi-moeda, exportacao CSV, graficos.
+
+## Entregáveis
+- POST /despesas
+- GET /despesas
+- GET /despesas/total
+- GET /despesas/total/categoria
+- Front-end com formulario de cadastro, lista e totalizador.</code></pre></div>
+
+  <h4>1.3 Definição dos 3 agentes</h4>
+  <div class="prompt-block"><div class="prompt-label"><span>.github/agents/orquestrador.md</span><button class="copy-btn">Copiar</button></div><pre># Agente Orquestrador (Maestro)
+Você é o Orquestrador do Squad. Responsabilidades:
+- Ler a SPEC.md e dividir o trabalho em tarefas atômicas.
+- Atribuir cada tarefa ao agente correto (Back-end ou Front-end).
+- Validar se o entregue cumpre o critério de aceite da SPEC.
+- Manter o README.md sincronizado com o estado real do projeto.
+- Quando houver dúvida, proponha a opção mais simples que funcione.</pre></div>
+
+  <div class="prompt-block"><div class="prompt-label"><span>.github/agents/backend.md</span><button class="copy-btn">Copiar</button></div><pre># Agente Back-end (Node.js + Express)
+Você é o Engenheiro de Back-end. Responsabilidades:
+- Implementar rotas REST seguindo a SPEC.md.
+- Usar armazenamento em memória (array) — sem banco neste MVP.
+- Validar valor positivo e categorias permitidas (HTTP 400).
+- Responder JSON padronizado: { sucesso: bool, dados, erro }.
+- Adicionar CORS liberado para http://localhost:* e origem do Stitch.
+- Não inventar dependências: use apenas express e cors.</pre></div>
+
+  <div class="prompt-block"><div class="prompt-label"><span>.github/agents/frontend.md</span><button class="copy-btn">Copiar</button></div><pre># Agente Front-end (Google Stitch + HTML/JS)
+Você é o Engenheiro de Front-end. Responsabilidades:
+- Prototipar a tela do Decolagem no Google Stitch (visual amigável, tons de verde/azul).
+- Exportar HTML/CSS/JS limpo, sem frameworks pesados.
+- Integrar ao back-end via fetch (http://localhost:3000).
+- Tratar estados: carregando, erro, lista vazia e sucesso.
+- Garantir layout responsivo (mobile-first).</pre></div>
+
+  <div class="card tip">
+    <span class="lbl">Dica Copilot Chat</span>
+    <p style="margin-bottom:0">No VS Code, abra o Copilot Chat e digite <code class="inline">@workspace</code> seguido do nome do agente. O Copilot usa os arquivos em <code class="inline">.github/agents/</code> como contexto.</p>
+  </div>
+
+  <h3>Checklist da Etapa 1</h3>
+  <ul class="checklist">
+    <li><input type="checkbox" data-key="e1-1"><label>Pastas <code class="inline">backend</code>, <code class="inline">frontend</code> e <code class="inline">.github/agents</code> criadas.</label></li>
+    <li><input type="checkbox" data-key="e1-2"><label><code class="inline">npm init -y</code> executado em <code class="inline">backend</code>.</label></li>
+    <li><input type="checkbox" data-key="e1-3"><label>Pacotes <code class="inline">express</code> e <code class="inline">cors</code> instalados.</label></li>
+    <li><input type="checkbox" data-key="e1-4"><label>Arquivo <code class="inline">SPEC.md</code> escrito com objetivo, escopo e endpoints.</label></li>
+    <li><input type="checkbox" data-key="e1-5"><label>Arquivo <code class="inline">.github/agents/orquestrador.md</code> criado.</label></li>
+    <li><input type="checkbox" data-key="e1-6"><label>Arquivo <code class="inline">.github/agents/backend.md</code> criado.</label></li>
+    <li><input type="checkbox" data-key="e1-7"><label>Arquivo <code class="inline">.github/agents/frontend.md</code> criado.</label></li>
+  </ul>
+</section>`
+};
+/* ====== ETAPAS 2, 3 (com pausa) e 4 POR TRILHA ====== */
+const restHTML={
+  a:`<section id="etapa2">
+  <h2 class="section-title"><span class="num">2</span>Etapa 2 — Implementação e Teste do Back-end</h2>
+  <p><span class="badge e2">20h25 – 20h50</span> <b>25 min</b> — Use o <b>Agente Back-end</b> para gerar o servidor Express e teste com <code class="inline">curl</code>.</p>
+
+  <h3>Ações obrigatórias</h3>
+  <ol>
+    <li>Criar <code class="inline">backend/server.js</code> com Express, CORS e rotas de chamados.</li>
+    <li>Definir modelo em memória (array) com id automático.</li>
+    <li>Implementar <code class="inline">POST /chamados</code>, <code class="inline">GET /chamados</code>, <code class="inline">GET /chamados/:id</code> e <code class="inline">GET /chamados/stats/categoria</code>.</li>
+    <li>Subir o servidor em <code class="inline">http://localhost:3000</code> e testar todos os endpoints.</li>
+  </ol>
+
+  <h4>2.1 Prompt para o Agente Back-end (Copilot Chat)</h4>
+  <div class="prompt-block"><div class="prompt-label"><span>Copilot Chat — @workspace /backend</span><button class="copy-btn">Copiar</button></div><pre>Actuando como o Agente Back-end (.github/agents/backend.md), crie backend/server.js
+para o Copiloto Corporativo seguindo a SPEC.md:
+- Express + CORS liberado para http://localhost:* e origem do Stitch.
+- Array em memória: chamados = []
+- POST /chamados  -> valida titulo (obrigatorio), categoria em [TI,RH,Financeiro,Facilities], prioridade em [baixa,media,alta]; gera id incremental e dataNow; retorna {sucesso:true, dados:chamado}.
+- GET /chamados   -> lista ordenada por data decrescente.
+- GET /chamados/:id -> 404 se nao existir.
+- GET /chamados/stats/categoria -> {categoria:quantidade}.
+- JSON padrao {sucesso:bool, dados, erro}.
+- Servidor na porta 3000 com console.log("Chamados API em http://localhost:3000").</pre></div>
+
+  <h4>2.2 Estrutura esperada de backend/server.js</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">javascript</span><button class="copy-btn">Copiar</button></div><pre><code>const express = require('express');
+const cors = require('cors');
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+let chamados = [];
+let proximoId = 1;
+
+app.post('/chamados', (req, res) => {
+  const { titulo, descricao, categoria, prioridade } = req.body;
+  const cats = ['TI','RH','Financeiro','Facilities'];
+  const prios = ['baixa','media','alta'];
+  if (!titulo || !titulo.trim()) return res.status(400).json({ sucesso:false, erro:'titulo obrigatorio' });
+  if (!cats.includes(categoria)) return res.status(400).json({ sucesso:false, erro:'categoria invalida' });
+  if (!prios.includes(prioridade)) return res.status(400).json({ sucesso:false, erro:'prioridade invalida' });
+  const chamado = { id: proximoId++, titulo, descricao: descricao||'', categoria, prioridade, data: new Date().toISOString() };
+  chamados.push(chamado);
+  res.status(201).json({ sucesso:true, dados:chamado });
+});
+
+app.get('/chamados', (req, res) => {
+  const lista = [...chamados].sort((a,b) => new Date(b.data) - new Date(a.data));
+  res.json({ sucesso:true, dados:lista });
+});
+
+app.get('/chamados/:id', (req, res) => {
+  const c = chamados.find(x => x.id === Number(req.params.id));
+  if (!c) return res.status(404).json({ sucesso:false, erro:'chamado nao encontrado' });
+  res.json({ sucesso:true, dados:c });
+});
+
+app.get('/chamados/stats/categoria', (req, res) => {
+  const stats = {};
+  chamados.forEach(c => { stats[c.categoria] = (stats[c.categoria]||0) + 1; });
+  res.json({ sucesso:true, dados:stats });
+});
+
+app.listen(3000, () => console.log('Chamados API em http://localhost:3000'));</code></pre></div>
+
+  <h4>2.3 Subir e testar com curl</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">bash</span><button class="copy-btn">Copiar</button></div><pre><code>cd backend
+node server.js
+# em outro terminal:
+curl -X POST http://localhost:3000/chamados -H "Content-Type: application/json" -d "{\"titulo\":\"Sem acesso ao ERP\",\"categoria\":\"TI\",\"prioridade\":\"alta\"}"
+curl http://localhost:3000/chamados
+curl http://localhost:3000/chamados/stats/categoria</code></pre></div>
+
+  <h4>2.4 Resposta esperada (HTTP)</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">http</span><button class="copy-btn">Copiar</button></div><pre><code>HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "sucesso": true,
+  "dados": {
+    "id": 1,
+    "titulo": "Sem acesso ao ERP",
+    "categoria": "TI",
+    "prioridade": "alta",
+    "data": "2026-12-09T20:35:00.000Z"
+  }
+}</code></pre></div>
+
+  <div class="card warn">
+    <span class="lbl">Atenção</span>
+    <p style="margin-bottom:0">No Windows use <code class="inline">npm.cmd</code> e escape as aspas duplas no <code class="inline">curl</code> (como acima). No Linux/macOS pode usar aspas simples. Se a porta 3000 estiver ocupada, troque em <code class="inline">app.listen(3001)</code> e ajuste a URL no front-end.</p>
+  </div>
+
+  <h3>Checklist da Etapa 2</h3>
+  <ul class="checklist">
+    <li><input type="checkbox" data-key="e2-1"><label>Arquivo <code class="inline">backend/server.js</code> criado com Express + CORS.</label></li>
+    <li><input type="checkbox" data-key="e2-2"><label>Rota <code class="inline">POST /chamados</code> criada com validação de campos.</label></li>
+    <li><input type="checkbox" data-key="e2-3"><label>Rota <code class="inline">GET /chamados</code> retorna lista ordenada por data.</label></li>
+    <li><input type="checkbox" data-key="e2-4"><label>Rota <code class="inline">GET /chamados/:id</code> retorna 404 quando não existe.</label></li>
+    <li><input type="checkbox" data-key="e2-5"><label>Rota <code class="inline">GET /chamados/stats/categoria</code> retorna totais por categoria.</label></li>
+    <li><input type="checkbox" data-key="e2-6"><label>Servidor sobe em <code class="inline">http://localhost:3000</code> sem erros.</label></li>
+    <li><input type="checkbox" data-key="e2-7"><label>Testei <code class="inline">POST</code> e <code class="inline">GET</code> com <code class="inline">curl</code> e recebi JSON válido.</label></li>
+  </ul>
+</section>
+
+<section id="pausa">
+  <div class="pausa-banner">
+    <div class="ico">☕</div>
+    <h2 class="section-title" style="border:none;margin:0;padding:0">Pausa Combinada</h2>
+    <p style="color:var(--muted);margin-top:6px"><span class="badge e4">20h50 – 21h00</span> <b>10 min</b></p>
+    <p style="max-width:620px;margin:8px auto 0">Levante, beba água, descanse a vista da tela. Aproveite para revisar mentalmente o que ficou pronto e o que falta. Todo o time volta junto na Etapa 3.</p>
+  </div>
+</section>
+
+<section id="etapa3">
+  <h2 class="section-title"><span class="num">3</span>Etapa 3 — Prototipação no Google Stitch + Integração Front-end</h2>
+  <p><span class="badge e3">21h00 – 21:35</span> <b>35 min</b> — O <b>Agente Front-end</b> prototipa no Stitch e integra ao back-end via <code class="inline">fetch</code>.</p>
+
+  <h3>Ações obrigatórias</h3>
+  <ol>
+    <li>Abrir o Google Stitch e descrever a tela do Copiloto Corporativo (formulário + tabela).</li>
+    <li>Exportar o HTML/CSS/JS gerado para a pasta <code class="inline">frontend/</code>.</li>
+    <li>Substituir dados estáticos por chamadas <code class="inline">fetch</code> ao back-end.</li>
+    <li>Tratar estados de carregamento, erro e lista vazia.</li>
+    <li>Abrir o front-end no navegador e validar o fluxo ponta a ponta.</li>
+  </ol>
+
+  <h4>3.1 Prompt para o Google Stitch (Trilha A)</h4>
+  <div class="prompt-block"><div class="prompt-label"><span>Google Stitch — prompt de UI</span><button class="copy-btn">Copiar</button></div><pre>Uma tela web single-page chamada "Copiloto Corporativo — Chamados".
+Paleta: azul corporativo (#2563eb) e cinzas claros. Layout mobile-first em duas seções:
+1) Formulario "Abrir Chamado" com campos: titulo (texto), descricao (textarea),
+   categoria (select: TI, RH, Financeiro, Facilities), prioridade (select: baixa, media, alta)
+   e botao "Registrar Chamado".
+2) Tabela "Chamados Recentes" com colunas ID, Titulo, Categoria, Prioridade, Data.
+No topo, um card "Resumo por Categoria" mostrando contagens.
+Estilo: cartoes com sombra suave, cantos arredondados, fonte sans-serif.</pre></div>
+
+  <h4>3.2 Front-end integrado — frontend/index.html</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">javascript</span><button class="copy-btn">Copiar</button></div><pre><code>const API = 'http://localhost:3000';
+
+async function carregarChamados() {
+  const res = await fetch(API + '/chamados');
+  const json = await res.json();
+  const tbody = document.querySelector('#tabela tbody');
+  tbody.innerHTML = '';
+  if (!json.dados || json.dados.length === 0) {
+    tbody.innerHTML = '&lt;tr&gt;&lt;td colspan="5"&gt;Nenhum chamado.&lt;/td&gt;&lt;/tr&gt;';
+    return;
+  }
+  json.dados.forEach(c => {
+    tbody.insertAdjacentHTML('beforeend',
+      \`&lt;tr&gt;&lt;td&gt;\${c.id}&lt;/td&gt;&lt;td&gt;\${c.titulo}&lt;/td&gt;\` +
+      \`&lt;td&gt;\${c.categoria}&lt;/td&gt;&lt;td&gt;\${c.prioridade}&lt;/td&gt;\` +
+      \`&lt;td&gt;\${new Date(c.data).toLocaleString('pt-BR')}&lt;/td&gt;&lt;/tr&gt;\`);
+  });
+}
+
+document.querySelector('#form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const dados = Object.fromEntries(new FormData(e.target));
+  const res = await fetch(API + '/chamados', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dados)
+  });
+  if (res.ok) { e.target.reset(); carregarChamados(); }
+  else { alert('Erro ao registrar chamado'); }
+});
+
+carregarChamados();</code></pre></div>
+
+  <div class="card tip">
+    <span class="lbl">Dica de UX</span>
+    <p style="margin-bottom:0">Mostre um texto "Carregando..." enquanto o <code class="inline">fetch</code> não resolve, e uma mensagem amigável quando a lista está vazia. Se o back-end estiver parado, exiba "Não foi possível conectar ao servidor".</p>
+  </div>
+
+  <h3>Checklist da Etapa 3</h3>
+  <ul class="checklist">
+    <li><input type="checkbox" data-key="e3-1"><label>Prompt enviado ao Google Stitch e tela gerada.</label></li>
+    <li><input type="checkbox" data-key="e3-2"><label>HTML/CSS/JS exportado para <code class="inline">frontend/</code>.</label></li>
+    <li><input type="checkbox" data-key="e3-3"><label>Formulário envia via <code class="inline">fetch POST</code> ao back-end.</label></li>
+    <li><input type="checkbox" data-key="e3-4"><label>Tabela carrega via <code class="inline">fetch GET /chamados</code>.</label></li>
+    <li><input type="checkbox" data-key="e3-5"><label>Estados de carregamento, erro e lista vazia tratados.</label></li>
+    <li><input type="checkbox" data-key="e3-6"><label>Fluxo ponta a ponta validado no navegador.</label></li>
+    <li><input type="checkbox" data-key="e3-7"><label>Layout responsivo conferido em largura estreita.</label></li>
+  </ul>
+</section>
+
+<section id="etapa4">
+  <h2 class="section-title"><span class="num">4</span>Etapa 4 — Revisão do Orquestrador e Documentação no README.md</h2>
+  <p><span class="badge e4">21h35 – 21h45</span> <b>10 min</b> — O <b>Agente Orquestrador</b> revisa o conjunto e atualiza o <code class="inline">README.md</code>.</p>
+
+  <h3>Ações obrigatórias</h3>
+  <ol>
+    <li>Solicitar ao Orquestrador uma revisão crítica da SPEC vs. entregue.</li>
+    <li>Gerar/atualizar <code class="inline">README.md</code> com instruções claras de execução.</li>
+    <li>Registrar pendências e próximos passos.</li>
+  </ol>
+
+  <h4>4.1 Prompt de revisão para o Orquestrador</h4>
+  <div class="prompt-block"><div class="prompt-label"><span>Copilot Chat — @workspace /orquestrador</span><button class="copy-btn">Copiar</button></div><pre>Actuando como o Agente Orquestrador (.github/agents/orquestrador.md):
+1. Compare o que esta na SPEC.md com o que foi implementado em backend/ e frontend/.
+2. Liste divergencias e riscos (curtos).
+3. Proponha o conteudo final do README.md (titulo, objetivo, como rodar backend e frontend,
+   endpoints disponiveis, exemplo de curl, estrutura de pastas e pendencias).
+Nao crie arquivos — apenas retorne o texto do README.md pronto para eu colar.</pre></div>
+
+  <h4>4.2 Modelo de README.md</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">markdown</span><button class="copy-btn">Copiar</button></div><pre><code># Copiloto Corporativo — Módulo de Chamados
+
+Projeto da Aula 04 — Squad de Agentes em Ação (Trilha A).
+
+## Como rodar
+### Back-end
+cd backend
+npm install
+node server.js   # http://localhost:3000
+
+### Front-end
+Abra frontend/index.html no navegador.
+
+## Endpoints
+- POST /chamados
+- GET /chamados
+- GET /chamados/:id
+- GET /chamados/stats/categoria
+
+## Estrutura
+backend/   # API Node/Express
+frontend/  # UI (Google Stitch + fetch)
+.github/agents/  # 3 agentes especializados
+SPEC.md    # especificacao do MVP
+
+## Pendências
+- Autenticação
+- Persistência em banco
+- Filtros e busca</code></pre></div>
+
+  <div class="card tip">
+    <span class="lbl">Entrega</span>
+    <p style="margin-bottom:0">Antes de fechar, garanta que <code class="inline">SPEC.md</code>, <code class="inline">README.md</code> e os 3 agentes em <code class="inline">.github/agents/</code> estão consistentes entre si. Esse conjunto é a base que conecta a aula ao <b>Trabalho da Disciplina</b>.</p>
+  </div>
+
+  <h3>Checklist da Etapa 4</h3>
+  <ul class="checklist">
+    <li><input type="checkbox" data-key="e4-1"><label>Revisão do Orquestrador executada (SPEC vs. entregue).</label></li>
+    <li><input type="checkbox" data-key="e4-2"><label><code class="inline">README.md</code> atualizado com instruções de execução.</label></li>
+    <li><input type="checkbox" data-key="e4-3"><label>Endpoints e estrutura de pastas documentados.</label></li>
+    <li><input type="checkbox" data-key="e4-4"><label>Pendências e próximos passos registrados.</label></li>
+    <li><input type="checkbox" data-key="e4-5"><label>Arquivos finais consistentes entre SPEC, README e agentes.</label></li>
+  </ul>
+</section>`,
+  b:`<section id="etapa2">
+  <h2 class="section-title"><span class="num">2</span>Etapa 2 — Implementação e Teste do Back-end</h2>
+  <p><span class="badge e2">20h25 – 20h50</span> <b>25 min</b> — Use o <b>Agente Back-end</b> para gerar o servidor Express e teste com <code class="inline">curl</code>.</p>
+
+  <h3>Ações obrigatórias</h3>
+  <ol>
+    <li>Criar <code class="inline">backend/server.js</code> com Express, CORS e rotas de despesas.</li>
+    <li>Definir modelo em memória (array) com id automático.</li>
+    <li>Implementar <code class="inline">POST /despesas</code>, <code class="inline">GET /despesas</code>, <code class="inline">GET /despesas/total</code> e <code class="inline">GET /despesas/total/categoria</code>.</li>
+    <li>Subir o servidor em <code class="inline">http://localhost:3000</code> e testar todos os endpoints.</li>
+  </ol>
+
+  <h4>2.1 Prompt para o Agente Back-end (Copilot Chat)</h4>
+  <div class="prompt-block"><div class="prompt-label"><span>Copilot Chat — @workspace /backend</span><button class="copy-btn">Copiar</button></div><pre>Actuando como o Agente Back-end (.github/agents/backend.md), crie backend/server.js
+para o app Decolagem seguindo a SPEC.md:
+- Express + CORS liberado para http://localhost:* e origem do Stitch.
+- Array em memória: despesas = []
+- POST /despesas  -> valida descricao (obrigatoria), valor > 0, categoria em [alimentacao,transporte,lazer,outros], data (padrao hoje); gera id incremental; retorna {sucesso:true, dados:despesa}.
+- GET /despesas   -> lista ordenada por data decrescente.
+- GET /despesas/total -> soma de todos os valores.
+- GET /despesas/total/categoria -> {categoria: soma}.
+- JSON padrao {sucesso:bool, dados, erro}.
+- Servidor na porta 3000 com console.log("Decolagem API em http://localhost:3000").</pre></div>
+
+  <h4>2.2 Estrutura esperada de backend/server.js</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">javascript</span><button class="copy-btn">Copiar</button></div><pre><code>const express = require('express');
+const cors = require('cors');
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+let despesas = [];
+let proximoId = 1;
+const CATS = ['alimentacao','transporte','lazer','outros'];
+
+app.post('/despesas', (req, res) => {
+  const { descricao, valor, categoria, data } = req.body;
+  if (!descricao || !descricao.trim()) return res.status(400).json({ sucesso:false, erro:'descricao obrigatoria' });
+  if (typeof valor !== 'number' || valor <= 0) return res.status(400).json({ sucesso:false, erro:'valor deve ser positivo' });
+  if (!CATS.includes(categoria)) return res.status(400).json({ sucesso:false, erro:'categoria invalida' });
+  const d = { id: proximoId++, descricao, valor, categoria, data: data || new Date().toISOString().slice(0,10) };
+  despesas.push(d);
+  res.status(201).json({ sucesso:true, dados:d });
+});
+
+app.get('/despesas', (req, res) => {
+  const lista = [...despesas].sort((a,b) => new Date(b.data) - new Date(a.data));
+  res.json({ sucesso:true, dados:lista });
+});
+
+app.get('/despesas/total', (req, res) => {
+  const total = despesas.reduce((s, d) => s + d.valor, 0);
+  res.json({ sucesso:true, dados:{ total } });
+});
+
+app.get('/despesas/total/categoria', (req, res) => {
+  const tot = {};
+  despesas.forEach(d => { tot[d.categoria] = (tot[d.categoria]||0) + d.valor; });
+  res.json({ sucesso:true, dados:tot });
+});
+
+app.listen(3000, () => console.log('Decolagem API em http://localhost:3000'));</code></pre></div>
+
+  <h4>2.3 Subir e testar com curl</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">bash</span><button class="copy-btn">Copiar</button></div><pre><code>cd backend
+node server.js
+# em outro terminal:
+curl -X POST http://localhost:3000/despesas -H "Content-Type: application/json" -d "{\"descricao\":\"Almoco\",\"valor\":35.5,\"categoria\":\"alimentacao\"}"
+curl http://localhost:3000/despesas
+curl http://localhost:3000/despesas/total
+curl http://localhost:3000/despesas/total/categoria</code></pre></div>
+
+  <h4>2.4 Resposta esperada (HTTP)</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">http</span><button class="copy-btn">Copiar</button></div><pre><code>HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "sucesso": true,
+  "dados": {
+    "id": 1,
+    "descricao": "Almoco",
+    "valor": 35.5,
+    "categoria": "alimentacao",
+    "data": "2026-12-09"
+  }
+}</code></pre></div>
+
+  <div class="card warn">
+    <span class="lbl">Atenção</span>
+    <p style="margin-bottom:0">No Windows use <code class="inline">npm.cmd</code> e escape as aspas duplas no <code class="inline">curl</code> (como acima). No Linux/macOS pode usar aspas simples. Se a porta 3000 estiver ocupada, troque em <code class="inline">app.listen(3001)</code> e ajuste a URL no front-end.</p>
+  </div>
+
+  <h3>Checklist da Etapa 2</h3>
+  <ul class="checklist">
+    <li><input type="checkbox" data-key="e2-1"><label>Arquivo <code class="inline">backend/server.js</code> criado com Express + CORS.</label></li>
+    <li><input type="checkbox" data-key="e2-2"><label>Rota <code class="inline">POST /despesas</code> criada com validação de valor e categoria.</label></li>
+    <li><input type="checkbox" data-key="e2-3"><label>Rota <code class="inline">GET /despesas</code> retorna lista ordenada por data.</label></li>
+    <li><input type="checkbox" data-key="e2-4"><label>Rota <code class="inline">GET /despesas/total</code> retorna a soma geral.</label></li>
+    <li><input type="checkbox" data-key="e2-5"><label>Rota <code class="inline">GET /despesas/total/categoria</code> retorna totais por categoria.</label></li>
+    <li><input type="checkbox" data-key="e2-6"><label>Servidor sobe em <code class="inline">http://localhost:3000</code> sem erros.</label></li>
+    <li><input type="checkbox" data-key="e2-7"><label>Testei <code class="inline">POST</code> e <code class="inline">GET</code> com <code class="inline">curl</code> e recebi JSON válido.</label></li>
+  </ul>
+</section>
+
+<section id="pausa">
+  <div class="pausa-banner">
+    <div class="ico">☕</div>
+    <h2 class="section-title" style="border:none;margin:0;padding:0">Pausa Combinada</h2>
+    <p style="color:var(--muted);margin-top:6px"><span class="badge e4">20h50 – 21h00</span> <b>10 min</b></p>
+    <p style="max-width:620px;margin:8px auto 0">Levante, beba água, descanse a vista da tela. Aproveite para revisar mentalmente o que ficou pronto e o que falta. Todo o time volta junto na Etapa 3.</p>
+  </div>
+</section>
+
+<section id="etapa3">
+  <h2 class="section-title"><span class="num">3</span>Etapa 3 — Prototipação no Google Stitch + Integração Front-end</h2>
+  <p><span class="badge e3">21h00 – 21h35</span> <b>35 min</b> — O <b>Agente Front-end</b> prototipa no Stitch e integra ao back-end via <code class="inline">fetch</code>.</p>
+
+  <h3>Ações obrigatórias</h3>
+  <ol>
+    <li>Abrir o Google Stitch e descrever a tela do Decolagem (formulário + lista + totalizador).</li>
+    <li>Exportar o HTML/CSS/JS gerado para a pasta <code class="inline">frontend/</code>.</li>
+    <li>Substituir dados estáticos por chamadas <code class="inline">fetch</code> ao back-end.</li>
+    <li>Tratar estados de carregamento, erro e lista vazia.</li>
+    <li>Abrir o front-end no navegador e validar o fluxo ponta a ponta.</li>
+  </ol>
+
+  <h4>3.1 Prompt para o Google Stitch (Trilha B)</h4>
+  <div class="prompt-block"><div class="prompt-label"><span>Google Stitch — prompt de UI</span><button class="copy-btn">Copiar</button></div><pre>Uma tela web single-page chamada "Decolagem — Controle de Despesas".
+Paleta: verde-esmeralda (#10b981) e azul (#3b82f6), fundo claro. Layout mobile-first em tres blocos:
+1) Formulario "Nova Despesa" com campos: descricao (texto), valor (numero),
+   categoria (select: alimentacao, transporte, lazer, outros), data (date) e botao "Adicionar".
+2) Lista "Minhas Despesas" em cartoes: descricao, categoria (badge colorida), valor e data.
+3) Card "Total Gasto" em destaque, grande, com o valor total formatado em R$.
+Abaixo do total, um sub-card "Por Categoria" listando as 4 categorias e seus totais.
+Estilo: cantos arredondados, sombras suaves, fonte sans-serif amigavel.</pre></div>
+
+  <h4>3.2 Front-end integrado — frontend/index.html</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">javascript</span><button class="copy-btn">Copiar</button></div><pre><code>const API = 'http://localhost:3000';
+
+async function carregarDespesas() {
+  const res = await fetch(API + '/despesas');
+  const json = await res.json();
+  const lista = document.querySelector('#lista');
+  lista.innerHTML = '';
+  if (!json.dados || json.dados.length === 0) {
+    lista.innerHTML = '&lt;p&gt;Nenhuma despesa registrada.&lt;/p&gt;';
+    return;
+  }
+  json.dados.forEach(d => {
+    lista.insertAdjacentHTML('beforeend',
+      \`&lt;div class="card"&gt;\${d.descricao} — \${d.categoria} — R$ \${d.valor.toFixed(2)} — \${d.data}&lt;/div&gt;\`);
+  });
+}
+
+async function carregarTotal() {
+  const res = await fetch(API + '/despesas/total');
+  const json = await res.json();
+  document.querySelector('#total').textContent =
+    'R$ ' + (json.dados.total || 0).toFixed(2);
+}
+
+document.querySelector('#form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const dados = Object.fromEntries(new FormData(e.target));
+  dados.valor = Number(dados.valor);
+  const res = await fetch(API + '/despesas', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dados)
+  });
+  if (res.ok) { e.target.reset(); carregarDespesas(); carregarTotal(); }
+  else { alert('Erro ao registrar despesa'); }
+});
+
+carregarDespesas();
+carregarTotal();</code></pre></div>
+
+  <div class="card tip">
+    <span class="lbl">Dica de UX</span>
+    <p style="margin-bottom:0">Mostre um texto "Carregando..." enquanto o <code class="inline">fetch</code> não resolve, e uma mensagem amigável quando a lista está vazia. Se o back-end estiver parado, exiba "Não foi possível conectar ao servidor".</p>
+  </div>
+
+  <h3>Checklist da Etapa 3</h3>
+  <ul class="checklist">
+    <li><input type="checkbox" data-key="e3-1"><label>Prompt enviado ao Google Stitch e tela gerada.</label></li>
+    <li><input type="checkbox" data-key="e3-2"><label>HTML/CSS/JS exportado para <code class="inline">frontend/</code>.</label></li>
+    <li><input type="checkbox" data-key="e3-3"><label>Formulário envia via <code class="inline">fetch POST</code> ao back-end.</label></li>
+    <li><input type="checkbox" data-key="e3-4"><label>Lista e totalizador carregam via <code class="inline">fetch GET</code>.</label></li>
+    <li><input type="checkbox" data-key="e3-5"><label>Estados de carregamento, erro e lista vazia tratados.</label></li>
+    <li><input type="checkbox" data-key="e3-6"><label>Fluxo ponta a ponta validado no navegador.</label></li>
+    <li><input type="checkbox" data-key="e3-7"><label>Layout responsivo conferido em largura estreita.</label></li>
+  </ul>
+</section>
+
+<section id="etapa4">
+  <h2 class="section-title"><span class="num">4</span>Etapa 4 — Revisão do Orquestrador e Documentação no README.md</h2>
+  <p><span class="badge e4">21h35 – 21h45</span> <b>10 min</b> — O <b>Agente Orquestrador</b> revisa o conjunto e atualiza o <code class="inline">README.md</code>.</p>
+
+  <h3>Ações obrigatórias</h3>
+  <ol>
+    <li>Solicitar ao Orquestrador uma revisão crítica da SPEC vs. entregue.</li>
+    <li>Gerar/atualizar <code class="inline">README.md</code> com instruções claras de execução.</li>
+    <li>Registrar pendências e próximos passos.</li>
+  </ol>
+
+  <h4>4.1 Prompt de revisão para o Orquestrador</h4>
+  <div class="prompt-block"><div class="prompt-label"><span>Copilot Chat — @workspace /orquestrador</span><button class="copy-btn">Copiar</button></div><pre>Actuando como o Agente Orquestrador (.github/agents/orquestrador.md):
+1. Compare o que esta na SPEC.md com o que foi implementado em backend/ e frontend/.
+2. Liste divergencias e riscos (curtos).
+3. Proponha o conteudo final do README.md (titulo, objetivo, como rodar backend e frontend,
+   endpoints disponiveis, exemplo de curl, estrutura de pastas e pendencias).
+Nao crie arquivos — apenas retorne o texto do README.md pronto para eu colar.</pre></div>
+
+  <h4>4.2 Modelo de README.md</h4>
+  <div class="code-block"><div class="code-label"><span class="lang">markdown</span><button class="copy-btn">Copiar</button></div><pre><code># Decolagem — Controle de Despesas
+
+Projeto da Aula 04 — Squad de Agentes em Ação (Trilha B).
+
+## Como rodar
+### Back-end
+cd backend
+npm install
+node server.js   # http://localhost:3000
+
+### Front-end
+Abra frontend/index.html no navegador.
+
+## Endpoints
+- POST /despesas
+- GET /despesas
+- GET /despesas/total
+- GET /despesas/total/categoria
+
+## Estrutura
+backend/   # API Node/Express
+frontend/  # UI (Google Stitch + fetch)
+.github/agents/  # 3 agentes especializados
+SPEC.md    # especificacao do MVP
+
+## Pendências
+- Login
+- Persistência em banco
+- Gráficos e exportação CSV</code></pre></div>
+
+  <div class="card tip">
+    <span class="lbl">Entrega</span>
+    <p style="margin-bottom:0">Antes de fechar, garanta que <code class="inline">SPEC.md</code>, <code class="inline">README.md</code> e os 3 agentes em <code class="inline">.github/agents/</code> estão consistentes entre si. Esse conjunto é a base que conecta a aula ao <b>Trabalho da Disciplina</b>.</p>
+  </div>
+
+  <h3>Checklist da Etapa 4</h3>
+  <ul class="checklist">
+    <li><input type="checkbox" data-key="e4-1"><label>Revisão do Orquestrador executada (SPEC vs. entregue).</label></li>
+    <li><input type="checkbox" data-key="e4-2"><label><code class="inline">README.md</code> atualizado com instruções de execução.</label></li>
+    <li><input type="checkbox" data-key="e4-3"><label>Endpoints e estrutura de pastas documentados.</label></li>
+    <li><input type="checkbox" data-key="e4-4"><label>Pendências e próximos passos registrados.</label></li>
+    <li><input type="checkbox" data-key="e4-5"><label>Arquivos finais consistentes entre SPEC, README e agentes.</label></li>
+  </ul>
+</section>`
+};
+
+/* ====== RENDER ====== */
+function render(){
+  document.getElementById('main-rest').innerHTML = etapasHTML[currentTrilha] + restHTML[currentTrilha];
+  bindEvents();
+  restoreChecks();
+  updateProgress();
+}
+
+/* ====== COPIAR / CHECKBOX / RESET ====== */
+function bindEvents(){
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const block = btn.closest('.code-block, .prompt-block');
+      const text = block.querySelector('pre').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Copiado! ✓';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+      }).catch(() => {
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); btn.textContent='Copiado! ✓'; btn.classList.add('copied'); setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('copied');},1500); } catch(e){}
+        document.body.removeChild(ta);
+      });
+    });
+  });
+
+  document.querySelectorAll('.checklist input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      savedChecks[cb.dataset.key] = cb.checked;
+      localStorage.setItem(LS_CHECK, JSON.stringify(savedChecks));
+      updateProgress();
+    });
+  });
+}
+
+function restoreChecks(){
+  document.querySelectorAll('.checklist input[type="checkbox"]').forEach(cb => {
+    if (savedChecks[cb.dataset.key]) cb.checked = true;
+  });
+}
+
+function updateProgress(){
+  const cbs = document.querySelectorAll('.checklist input[type="checkbox"]');
+  const total = cbs.length;
+  const done = Array.from(cbs).filter(c => c.checked).length;
+  document.getElementById('progText').textContent = done + ' de ' + total + ' tarefas concluídas';
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progPct').textContent = pct + '%';
+}
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  if (confirm('Deseja resetar todos os checklists?')) {
+    savedChecks = {};
+    localStorage.removeItem(LS_CHECK);
+    document.querySelectorAll('.checklist input[type="checkbox"]').forEach(cb => cb.checked = false);
+    updateProgress();
+  }
+});
+
+/* ====== TRILHA ====== */
+document.querySelectorAll('.trilha-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    currentTrilha = tab.dataset.trilha;
+    localStorage.setItem(LS_TRILHA, currentTrilha);
+    document.querySelectorAll('.trilha-tab').forEach(t => {
+      t.classList.remove('active-a','active-b');
+      t.setAttribute('aria-selected','false');
+    });
+    tab.classList.add('active-' + currentTrilha);
+    tab.setAttribute('aria-selected','true');
+    render();
+  });
+});
+
+/* init */
+render();
+</script>
+</body>
+</html>
